@@ -5,6 +5,9 @@
 :root {
   --background: #03120e;
   --foreground: #f4f7f5;
+  --font-hind-siliguri: 'Hind Siliguri', sans-serif;
+  --font-amiri: 'Amiri', serif;
+  --font-jakarta: 'Plus Jakarta Sans', sans-serif;
 }
 
 body {
