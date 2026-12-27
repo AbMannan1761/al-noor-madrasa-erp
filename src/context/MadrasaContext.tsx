@@ -12,8 +12,66 @@ import {
   MadrasaNotice,
   MadrasaStudent,
   MadrasaTeacher,
+  MadrasaTenant,
   MealScheduleItem,
+  SmsLog,
 } from '@/types/madrasa';
+import {
+  isFirebaseConfigured,
+  loadMadrasaSnapshotFromFirestore,
+  syncMadrasaSnapshotToFirestore,
+} from '@/lib/firebase/sync';
+
+const INITIAL_TENANTS: MadrasaTenant[] = [
+  {
+    id: 'al-noor-dhaka',
+    slug: 'al-noor',
+    nameBn: 'আন-নূর ইসলামিয়া মাদ্রাসা ও এতিমখানা',
+    nameEn: 'Al-Noor Islamia Madrasa',
+    taglineBn: 'নূরানী, নাজেরা, হিফজ ও কিতাব বিভাগ',
+    address: 'মসজিদ রোড, উত্তরা সেক্টর-৭, ঢাকা-১২৩০',
+    phone: '01711-000111',
+    email: 'office@alnoor-madrasa.bd',
+    muhtamimName: 'মাওলানা আব্দুল্লাহ আল-মামুন',
+    plan: 'প্রিমিয়াম',
+    monthlyFeeBdt: 2000,
+    smsCredits: 450,
+    active: true,
+    createdAt: '২০২৫-০১-০১',
+  },
+  {
+    id: 'darul-ulum-mirpur',
+    slug: 'darul-ulum',
+    nameBn: 'জামিয়া দারুল উলূম হাফেজিয়া মাদ্রাসা',
+    nameEn: 'Jamia Darul Ulum Hafezia',
+    taglineBn: 'আন্তর্জাতিক মানের হিফজ ও কিতাব বিভাগ',
+    address: 'মিরপুর-১০, ঢাকা-১২১৬',
+    phone: '01819-223344',
+    email: 'info@darululum-mirpur.bd',
+    muhtamimName: 'মুফতি শহীদুল্লাহ কাসেমী',
+    plan: 'স্ট্যান্ডার্ড',
+    monthlyFeeBdt: 1500,
+    smsCredits: 220,
+    active: true,
+    createdAt: '২০২৫-০৬-১৫',
+  },
+  {
+    id: 'jamia-rahmania-sylhet',
+    slug: 'rahmania',
+    nameBn: 'জামিয়া রহমানিয়া আরাবিয়া মাদ্রাসা',
+    nameEn: 'Jamia Rahmania Arabia',
+    taglineBn: 'আবাসিক ও অনাবাসিক ইসলামী শিক্ষা প্রতিষ্ঠান',
+    address: 'জিন্দাবাজার, সিলেট-৩১০০',
+    phone: '01912-556677',
+    email: 'contact@rahmania.bd',
+    muhtamimName: 'মাওলানা ফজলুল হক আমিনী',
+    plan: 'বেসিক',
+    monthlyFeeBdt: 1000,
+    smsCredits: 100,
+    active: true,
+    createdAt: '২০২৬-০১-১০',
+  },
+];
 
 const INITIAL_STUDENTS: MadrasaStudent[] = [
   {
@@ -21,7 +79,7 @@ const INITIAL_STUDENTS: MadrasaStudent[] = [
     roll: 'HF-101',
     name: 'মুহাম্মদ তালহা',
     fatherName: 'হাজী আব্দুর রহিম',
-    guardianPhone: '01711-234567',
+    guardianPhone: '01711234567',
     department: 'হিফজ বিভাগ',
     className: 'হিফজ — তাজবীদ ও মুখস্থ',
     residence: 'আবাসিক',
@@ -31,13 +89,14 @@ const INITIAL_STUDENTS: MadrasaStudent[] = [
     status: 'সক্রিয়',
     currentPara: 18,
     attendanceRate: 97,
+    bloodGroup: 'O+',
   },
   {
     id: 'st-102',
     roll: 'HF-102',
     name: 'আব্দুল্লাহ আল-মুজাহিদ',
     fatherName: 'মোঃ সাইফুল ইসলাম',
-    guardianPhone: '01819-456789',
+    guardianPhone: '01819456789',
     department: 'হিফজ বিভাগ',
     className: 'হিফজ — দাওর (শুনানি)',
     residence: 'আবাসিক',
@@ -47,13 +106,14 @@ const INITIAL_STUDENTS: MadrasaStudent[] = [
     status: 'সক্রিয়',
     currentPara: 27,
     attendanceRate: 99,
+    bloodGroup: 'A+',
   },
   {
     id: 'st-103',
     roll: 'KT-201',
     name: 'মুহাম্মদ ইয়াসিন আরাফাত',
     fatherName: 'মাওলানা নূরুল হুদা',
-    guardianPhone: '01912-876543',
+    guardianPhone: '01912876543',
     department: 'কিতাব বিভাগ',
     className: 'মিযান ও নাহবেমীর',
     residence: 'আবাসিক',
@@ -62,13 +122,14 @@ const INITIAL_STUDENTS: MadrasaStudent[] = [
     admissionDate: '২০২৪-০২-০১',
     status: 'সক্রিয়',
     attendanceRate: 94,
+    bloodGroup: 'B+',
   },
   {
     id: 'st-104',
     roll: 'NZ-301',
     name: 'উমর ফারুক',
     fatherName: 'মোঃ কামরুল হাসান',
-    guardianPhone: '01755-998877',
+    guardianPhone: '01755998877',
     department: 'নাজেরা বিভাগ',
     className: 'নাজেরা — কুরআন তিলাওয়াত',
     residence: 'অনাবাসিক',
@@ -77,13 +138,14 @@ const INITIAL_STUDENTS: MadrasaStudent[] = [
     status: 'সক্রিয়',
     currentPara: 9,
     attendanceRate: 91,
+    bloodGroup: 'AB+',
   },
   {
     id: 'st-105',
     roll: 'NR-401',
     name: 'আহমাদুল্লাহ সাদিক',
     fatherName: 'মোঃ জহিরুল ইসলাম',
-    guardianPhone: '01678-112233',
+    guardianPhone: '01678112233',
     department: 'নূরানী বিভাগ',
     className: 'নূরানী — ২য় শ্রেণি',
     residence: 'ডে-কেয়ার',
@@ -91,13 +153,14 @@ const INITIAL_STUDENTS: MadrasaStudent[] = [
     admissionDate: '২০২৫-০১-১২',
     status: 'সক্রিয়',
     attendanceRate: 95,
+    bloodGroup: 'O+',
   },
   {
     id: 'st-106',
     roll: 'KT-202',
     name: 'মুহাম্মদ জুবায়ের হোসেন',
     fatherName: 'মোঃ মিজানুর রহমান',
-    guardianPhone: '01722-334455',
+    guardianPhone: '01722334455',
     department: 'কিতাব বিভাগ',
     className: 'হেদায়াতুন্নাহু',
     residence: 'আবাসিক',
@@ -106,6 +169,7 @@ const INITIAL_STUDENTS: MadrasaStudent[] = [
     admissionDate: '২০২৩-০১-২০',
     status: 'সক্রিয়',
     attendanceRate: 96,
+    bloodGroup: 'B+',
   },
 ];
 
@@ -457,7 +521,26 @@ const INITIAL_LEAVES: LeaveRequest[] = [
   },
 ];
 
+const INITIAL_SMS_LOGS: SmsLog[] = [
+  {
+    id: 'sms-1',
+    recipientName: 'হাজী আব্দুর রহিম (তালহার অভিভাবক)',
+    phone: '01711234567',
+    message: 'আসসালামু আলাইকুম। মুহাম্মদ তালহার ডিসেম্বর মাসের বেতন ৳৩,৫০০ পরিশোধিত হয়েছে। জাযাকাল্লাহ।',
+    category: 'বেতন রসিদ',
+    status: 'ডেমো প্রেরিত',
+    provider: 'Demo Gateway',
+    sentAt: '২০২৬-১২-২৬ ১০:১৫ AM',
+  },
+];
+
 interface MadrasaContextType {
+  tenants: MadrasaTenant[];
+  activeTenant: MadrasaTenant;
+  switchTenant: (tenantId: string) => void;
+  updateActiveTenant: (patch: Partial<MadrasaTenant>) => void;
+  addTenant: (tenant: Omit<MadrasaTenant, 'id' | 'createdAt' | 'active'>) => void;
+  toggleTenantActive: (tenantId: string) => void;
   students: MadrasaStudent[];
   hifzRecords: HifzRecord[];
   fees: FeeTransaction[];
@@ -469,6 +552,7 @@ interface MadrasaContextType {
   teachers: MadrasaTeacher[];
   notices: MadrasaNotice[];
   leaveRequests: LeaveRequest[];
+  smsLogs: SmsLog[];
   addStudent: (student: Omit<MadrasaStudent, 'id' | 'attendanceRate'>) => void;
   addHifzRecord: (record: Omit<HifzRecord, 'id'>) => void;
   setStudentAttendance: (studentId: string, status: AttendanceStatus) => void;
@@ -481,12 +565,18 @@ interface MadrasaContextType {
   addNotice: (notice: Omit<MadrasaNotice, 'id'>) => void;
   updateLeaveStatus: (leaveId: string, status: 'অনুমোদিত' | 'প্রত্যাখ্যাত') => void;
   addLeaveRequest: (req: Omit<LeaveRequest, 'id' | 'status'>) => void;
+  recordSmsLogs: (logs: Omit<SmsLog, 'id'>[]) => void;
 }
 
 const MadrasaContext = createContext<MadrasaContextType | null>(null);
-const STORAGE_KEY = 'al_noor_madrasa_state_v2';
+const TENANTS_KEY = 'al_noor_saas_tenants_v1';
+const ACTIVE_TENANT_KEY = 'al_noor_saas_active_tenant_v1';
+const tenantDataKey = (id: string) => `al_noor_tenant_data_${id}_v1`;
 
 export function MadrasaProvider({ children }: { children: React.ReactNode }) {
+  const [tenants, setTenants] = useState<MadrasaTenant[]>(INITIAL_TENANTS);
+  const [activeTenantId, setActiveTenantId] = useState<string>(INITIAL_TENANTS[0].id);
+
   const [students, setStudents] = useState<MadrasaStudent[]>(INITIAL_STUDENTS);
   const [hifzRecords, setHifzRecords] = useState<HifzRecord[]>(INITIAL_HIFZ);
   const [fees, setFees] = useState<FeeTransaction[]>(INITIAL_FEES);
@@ -505,51 +595,171 @@ export function MadrasaProvider({ children }: { children: React.ReactNode }) {
   const [teachers, setTeachers] = useState<MadrasaTeacher[]>(INITIAL_TEACHERS);
   const [notices, setNotices] = useState<MadrasaNotice[]>(INITIAL_NOTICES);
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(INITIAL_LEAVES);
+  const [smsLogs, setSmsLogs] = useState<SmsLog[]>(INITIAL_SMS_LOGS);
   const [hydrated, setHydrated] = useState(false);
 
+  const activeTenant = tenants.find((t) => t.id === activeTenantId) || tenants[0];
+
+  // Hydrate tenant list once
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.students) setStudents(parsed.students);
-        if (parsed.hifzRecords) setHifzRecords(parsed.hifzRecords);
-        if (parsed.fees) setFees(parsed.fees);
-        if (parsed.attendance) setAttendance(parsed.attendance);
-        if (parsed.exams) setExams(parsed.exams);
-        if (parsed.meals) setMeals(parsed.meals);
-        if (parsed.teachers) setTeachers(parsed.teachers);
-        if (parsed.notices) setNotices(parsed.notices);
-        if (parsed.leaveRequests) setLeaveRequests(parsed.leaveRequests);
+      const savedTenants = localStorage.getItem(TENANTS_KEY);
+      if (savedTenants) {
+        const parsed = JSON.parse(savedTenants) as MadrasaTenant[];
+        if (parsed.length > 0) setTenants(parsed);
       }
+      const savedActive = localStorage.getItem(ACTIVE_TENANT_KEY);
+      if (savedActive) setActiveTenantId(savedActive);
     } catch {
-      // Ignore storage errors
+      // ignore
     } finally {
       setHydrated(true);
     }
   }, []);
 
+  // Save tenants list
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          students,
-          hifzRecords,
-          fees,
-          attendance,
-          exams,
-          meals,
-          teachers,
-          notices,
-          leaveRequests,
-        })
-      );
+      localStorage.setItem(TENANTS_KEY, JSON.stringify(tenants));
+      localStorage.setItem(ACTIVE_TENANT_KEY, activeTenantId);
     } catch {
-      // Ignore storage errors
+      // ignore
     }
-  }, [students, hifzRecords, fees, attendance, exams, meals, teachers, notices, leaveRequests, hydrated]);
+  }, [tenants, activeTenantId, hydrated]);
+
+  // Load tenant-specific data whenever activeTenantId changes
+  useEffect(() => {
+    if (!hydrated) return;
+    let cancelled = false;
+
+    const loadData = async () => {
+      // 1. Try Firestore if configured
+      if (isFirebaseConfigured()) {
+        const remote = await loadMadrasaSnapshotFromFirestore(activeTenantId);
+        if (remote && !cancelled) {
+          if (Array.isArray(remote.students)) setStudents(remote.students as MadrasaStudent[]);
+          if (Array.isArray(remote.hifzRecords)) setHifzRecords(remote.hifzRecords as HifzRecord[]);
+          if (Array.isArray(remote.fees)) setFees(remote.fees as FeeTransaction[]);
+          if (remote.attendance) setAttendance(remote.attendance as Record<string, AttendanceStatus>);
+          if (Array.isArray(remote.exams)) setExams(remote.exams as ExamResult[]);
+          if (Array.isArray(remote.meals)) setMeals(remote.meals as MealScheduleItem[]);
+          if (Array.isArray(remote.teachers)) setTeachers(remote.teachers as MadrasaTeacher[]);
+          if (Array.isArray(remote.notices)) setNotices(remote.notices as MadrasaNotice[]);
+          if (Array.isArray(remote.leaveRequests)) setLeaveRequests(remote.leaveRequests as LeaveRequest[]);
+          if (Array.isArray(remote.smsLogs)) setSmsLogs(remote.smsLogs as SmsLog[]);
+          return;
+        }
+      }
+
+      // 2. Fallback to per-tenant localStorage
+      try {
+        const saved = localStorage.getItem(tenantDataKey(activeTenantId));
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          setStudents(parsed.students || INITIAL_STUDENTS);
+          setHifzRecords(parsed.hifzRecords || INITIAL_HIFZ);
+          setFees(parsed.fees || INITIAL_FEES);
+          setAttendance(parsed.attendance || {});
+          setExams(parsed.exams || INITIAL_EXAMS);
+          setMeals(parsed.meals || INITIAL_MEALS);
+          setTeachers(parsed.teachers || INITIAL_TEACHERS);
+          setNotices(parsed.notices || INITIAL_NOTICES);
+          setLeaveRequests(parsed.leaveRequests || INITIAL_LEAVES);
+          setSmsLogs(parsed.smsLogs || INITIAL_SMS_LOGS);
+        } else {
+          setStudents(INITIAL_STUDENTS);
+          setHifzRecords(INITIAL_HIFZ);
+          setFees(INITIAL_FEES);
+          setAttendance({
+            'st-101': 'উপস্থিত',
+            'st-102': 'উপস্থিত',
+            'st-103': 'উপস্থিত',
+            'st-104': 'উপস্থিত',
+            'st-105': 'ছুটি',
+            'st-106': 'উপস্থিত',
+          });
+          setExams(INITIAL_EXAMS);
+          setMeals(INITIAL_MEALS);
+          setTeachers(INITIAL_TEACHERS);
+          setNotices(INITIAL_NOTICES);
+          setLeaveRequests(INITIAL_LEAVES);
+          setSmsLogs(INITIAL_SMS_LOGS);
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    loadData();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTenantId, hydrated]);
+
+  // Persist per-tenant data (localStorage + auto Firestore sync when configured)
+  useEffect(() => {
+    if (!hydrated) return;
+    const payload = {
+      students,
+      hifzRecords,
+      fees,
+      attendance,
+      exams,
+      meals,
+      teachers,
+      notices,
+      leaveRequests,
+      smsLogs,
+    };
+    try {
+      localStorage.setItem(tenantDataKey(activeTenantId), JSON.stringify(payload));
+    } catch {
+      // ignore
+    }
+    if (isFirebaseConfigured()) {
+      void syncMadrasaSnapshotToFirestore(activeTenantId, payload);
+    }
+  }, [
+    students,
+    hifzRecords,
+    fees,
+    attendance,
+    exams,
+    meals,
+    teachers,
+    notices,
+    leaveRequests,
+    smsLogs,
+    activeTenantId,
+    hydrated,
+  ]);
+
+  const switchTenant = (tenantId: string) => setActiveTenantId(tenantId);
+
+  const updateActiveTenant = (patch: Partial<MadrasaTenant>) => {
+    setTenants((prev) =>
+      prev.map((t) => (t.id === activeTenantId ? { ...t, ...patch } : t))
+    );
+  };
+
+  const addTenant = (tenant: Omit<MadrasaTenant, 'id' | 'createdAt' | 'active'>) => {
+    const id = `${tenant.slug || 'madrasa'}-${Date.now()}`;
+    const newTenant: MadrasaTenant = {
+      ...tenant,
+      id,
+      active: true,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    setTenants((prev) => [...prev, newTenant]);
+    setActiveTenantId(id);
+  };
+
+  const toggleTenantActive = (tenantId: string) => {
+    setTenants((prev) =>
+      prev.map((t) => (t.id === tenantId ? { ...t, active: !t.active } : t))
+    );
+  };
 
   const addStudent = (student: Omit<MadrasaStudent, 'id' | 'attendanceRate'>) => {
     const newStudent: MadrasaStudent = {
@@ -633,9 +843,26 @@ export function MadrasaProvider({ children }: { children: React.ReactNode }) {
     ]);
   };
 
+  const recordSmsLogs = (logs: Omit<SmsLog, 'id'>[]) => {
+    const created: SmsLog[] = logs.map((l, idx) => ({
+      ...l,
+      id: `sms-${Date.now()}-${idx}`,
+    }));
+    setSmsLogs((prev) => [...created, ...prev]);
+    updateActiveTenant({
+      smsCredits: Math.max(0, activeTenant.smsCredits - created.length),
+    });
+  };
+
   return (
     <MadrasaContext.Provider
       value={{
+        tenants,
+        activeTenant,
+        switchTenant,
+        updateActiveTenant,
+        addTenant,
+        toggleTenantActive,
         students,
         hifzRecords,
         fees,
@@ -647,6 +874,7 @@ export function MadrasaProvider({ children }: { children: React.ReactNode }) {
         teachers,
         notices,
         leaveRequests,
+        smsLogs,
         addStudent,
         addHifzRecord,
         setStudentAttendance,
@@ -659,6 +887,7 @@ export function MadrasaProvider({ children }: { children: React.ReactNode }) {
         addNotice,
         updateLeaveStatus,
         addLeaveRequest,
+        recordSmsLogs,
       }}
     >
       {children}

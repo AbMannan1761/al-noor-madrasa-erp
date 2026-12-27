@@ -23,7 +23,7 @@ const DAILY_ROUTINE = [
 ];
 
 export default function DashboardOverviewPage() {
-  const { students, hifzRecords, fees, attendance } = useMadrasa();
+  const { students, hifzRecords, fees, attendance, activeTenant } = useMadrasa();
 
   const totalStudents = students.length;
   const residentialCount = students.filter((s) => s.residence === 'আবাসিক').length;
@@ -48,10 +48,10 @@ export default function DashboardOverviewPage() {
               মাদ্রাসা সারসংক্ষেপ
             </span>
             <h1 className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
-              আন-নূর ইসলামিয়া মাদ্রাসা ও এতিমখানা
+              {activeTenant.nameBn}
             </h1>
             <p className="mt-1 text-sm text-emerald-200/75">
-              আজকের একাডেমিক কার্যক্রম, হিফজ প্রগ্রেস, উপস্থিতি এবং আর্থিক অবস্থার লাইভ রিপোর্ট।
+              {activeTenant.taglineBn} • {activeTenant.address}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">

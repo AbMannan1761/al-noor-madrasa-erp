@@ -26,6 +26,7 @@ const PRAYER_TIMES = [
 ];
 
 const ROLE_LABELS: Record<MadrasaRole, string> = {
+  SUPER_ADMIN: 'সুপার অ্যাডমিন',
   MUHTAMIM: 'মুহতামিম',
   USTAD: 'উস্তাদ',
   GUARDIAN: 'অভিভাবক',
@@ -34,7 +35,7 @@ const ROLE_LABELS: Record<MadrasaRole, string> = {
 
 export default function HomePage() {
   const { role, setMockRole, profile } = useAuth();
-  const roles: MadrasaRole[] = ['MUHTAMIM', 'USTAD', 'GUARDIAN', 'STUDENT'];
+  const roles: MadrasaRole[] = ['SUPER_ADMIN', 'MUHTAMIM', 'USTAD', 'GUARDIAN'];
 
   return (
     <div className="min-h-screen bg-madrasa-950 islamic-pattern text-slate-100 flex flex-col">

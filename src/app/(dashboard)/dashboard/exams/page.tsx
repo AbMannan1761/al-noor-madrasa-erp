@@ -6,7 +6,7 @@ import { useMadrasa } from '@/context/MadrasaContext';
 import { ExamResult, HifzGrade } from '@/types/madrasa';
 
 export default function ExamsPage() {
-  const { students, exams, addExamResult } = useMadrasa();
+  const { students, exams, activeTenant, addExamResult } = useMadrasa();
   const [selectedResult, setSelectedResult] = useState<ExamResult | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -160,7 +160,7 @@ export default function ExamsPage() {
                 بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
               </p>
               <h2 className="mt-1 text-2xl font-extrabold text-white print:text-emerald-950">
-                আন-নূর ইসলামিয়া মাদ্রাসা ও এতিমখানা
+                {activeTenant.nameBn}
               </h2>
               <p className="text-xs text-emerald-300/80 print:text-slate-600">
                 {selectedResult.examName} — একাডেমিক ট্রান্সক্রিপ্ট / মার্কশিট

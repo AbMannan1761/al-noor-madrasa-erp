@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Wallet, Plus, CheckCircle2, HeartHandshake, X } from 'lucide-react';
+import { Wallet, Plus, CheckCircle2, HeartHandshake, X, Printer, MoonStar } from 'lucide-react';
 import { useMadrasa } from '@/context/MadrasaContext';
-import { FeeType } from '@/types/madrasa';
+import { FeeTransaction, FeeType } from '@/types/madrasa';
 
 export default function FeesPage() {
-  const { fees, markFeePaid, addFeeTransaction } = useMadrasa();
+  const { fees, activeTenant, markFeePaid, addFeeTransaction } = useMadrasa();
   const [showModal, setShowModal] = useState(false);
+  const [receiptTx, setReceiptTx] = useState<FeeTransaction | null>(null);
 
   const [payerName, setPayerName] = useState('');
   const [type, setType] = useState<FeeType>('মাসিক বেতন');
@@ -45,14 +46,14 @@ export default function FeesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
         <div>
           <h1 className="text-2xl font-extrabold text-white flex items-center gap-2.5">
             <Wallet className="h-6 w-6 text-amber-400" />
-            বেতন, বোর্ডিং ও যাকাত-সদকা হিসাব
+            বেতন, বোর্ডিং ও অফিস রসিদ
           </h1>
           <p className="mt-1 text-sm text-emerald-200/75">
-            তালেবে ইলমের মাসিক বেতন, খানা ফি এবং দাতাদের যাকাত-সদকা রসিদ ব্যবস্থাপনা।
+            মাসিক বেতন, খানা ফি এবং যাকাত-সদকার হিসাব ও প্রিন্টযোগ্য দ্বৈত (অফিস + অভিভাবক) রসিদ।
           </p>
         </div>
 
@@ -66,7 +67,7 @@ export default function FeesPage() {
       </div>
 
       {/* Totals */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 print:hidden">
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
           <p className="text-xs font-semibold text-emerald-300">মোট আদায় (পরিশোধিত)</p>
           <p className="mt-2 text-2xl font-extrabold text-white">
@@ -91,7 +92,7 @@ export default function FeesPage() {
       </div>
 
       {/* Ledger Table */}
-      <div className="overflow-hidden rounded-2xl border border-emerald-800/70 bg-madrasa-900/80">
+      <div className="overflow-hidden rounded-2xl border border-emerald-800/70 bg-madrasa-900/80 print:hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-emerald-800/80 bg-madrasa-950/70 text-xs uppercase text-amber-300/90">
@@ -101,15 +102,13 @@ export default function FeesPage() {
                 <th className="px-5 py-3.5">খাত</th>
                 <th className="px-5 py-3.5">মাধ্যম</th>
                 <th className="px-5 py-3.5">টাকা</th>
-                <th className="px-5 py-3.5 text-right">অবস্থা</th>
+                <th className="px-5 py-3.5 text-right">অবস্থা ও রসিদ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-emerald-800/50">
               {fees.map((tx) => (
                 <tr key={tx.id} className="hover:bg-madrasa-850/60 transition-colors">
-                  <td className="px-5 py-4 font-mono text-xs text-amber-300">
-                    {tx.receiptNo}
-                  </td>
+                  <td className="px-5 py-4 font-mono text-xs text-amber-300">{tx.receiptNo}</td>
                   <td className="px-5 py-4">
                     <p className="font-bold text-white">{tx.payerName}</p>
                     <p className="text-xs text-emerald-300/70">
@@ -122,19 +121,29 @@ export default function FeesPage() {
                     ৳{tx.amount.toLocaleString('en-IN')}
                   </td>
                   <td className="px-5 py-4 text-right">
-                    {tx.status === 'পরিশোধিত' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-semibold text-emerald-300">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        পরিশোধিত
-                      </span>
-                    ) : (
+                    <div className="inline-flex items-center gap-2">
+                      {tx.status === 'পরিশোধিত' ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          পরিশোধিত
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => markFeePaid(tx.id)}
+                          className="rounded-lg bg-amber-500/20 border border-amber-400/40 px-2.5 py-1 text-xs font-bold text-amber-300 hover:bg-amber-500/30"
+                        >
+                          পরিশোধ করুন
+                        </button>
+                      )}
                       <button
-                        onClick={() => markFeePaid(tx.id)}
-                        className="rounded-lg bg-amber-500/20 border border-amber-400/40 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition-colors"
+                        onClick={() => setReceiptTx(tx)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-700 bg-madrasa-950 px-2.5 py-1 text-xs font-semibold text-emerald-200 hover:border-amber-400 hover:text-amber-300"
+                        title="অফিস রসিদ প্রিন্ট"
                       >
-                        পরিশোধ করুন
+                        <Printer className="h-3.5 w-3.5" />
+                        রসিদ
                       </button>
-                    )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -143,9 +152,116 @@ export default function FeesPage() {
         </div>
       </div>
 
+      {/* Printable Office + Guardian Dual-Copy Receipt Modal */}
+      {receiptTx && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overflow-y-auto print:static print:bg-white print:p-0">
+          <div className="w-full max-w-2xl rounded-2xl border border-amber-500/40 bg-madrasa-950 p-6 shadow-2xl print:border-0 print:bg-white print:text-black print:shadow-none">
+            <div className="mb-4 flex items-center justify-between print:hidden">
+              <span className="text-xs font-semibold text-amber-300">
+                অফিসিয়াল মানি রসিদ প্রিভিউ (অফিস কপি + অভিভাবক কপি)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+                >
+                  <Printer className="h-4 w-4" />
+                  প্রিন্ট / PDF সেভ
+                </button>
+                <button
+                  onClick={() => setReceiptTx(null)}
+                  className="rounded-lg p-1.5 text-emerald-300 hover:bg-madrasa-800"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {(['অফিস কপি', 'ছাত্র / অভিভাবক কপি'] as const).map((copyLabel) => (
+                <div
+                  key={copyLabel}
+                  className="rounded-xl border-2 border-dashed border-amber-500/40 p-5 print:border-emerald-900"
+                >
+                  <div className="flex items-center justify-between border-b border-emerald-800 pb-3 print:border-slate-300">
+                    <div className="flex items-center gap-3">
+                      {activeTenant.logoDataUrl ? (
+                        <img
+                          src={activeTenant.logoDataUrl}
+                          alt={activeTenant.nameBn}
+                          className="h-10 w-10 rounded-lg object-cover border border-amber-400"
+                        />
+                      ) : (
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                          <MoonStar className="h-5 w-5" />
+                        </div>
+                      )}
+                      <div>
+                        <h3 className="text-base font-extrabold text-white print:text-emerald-950">
+                          {activeTenant.nameBn}
+                        </h3>
+                        <p className="text-[11px] text-emerald-300/80 print:text-slate-600">
+                          {activeTenant.address} • ফোন: {activeTenant.phone}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="rounded-lg bg-amber-500/20 border border-amber-400/40 px-2.5 py-1 text-[11px] font-bold text-amber-300 print:bg-emerald-100 print:text-emerald-900">
+                      {copyLabel}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                    <p>
+                      <strong className="text-amber-300 print:text-emerald-900">রসিদ নং:</strong>{' '}
+                      {receiptTx.receiptNo}
+                    </p>
+                    <p className="text-right">
+                      <strong className="text-amber-300 print:text-emerald-900">তারিখ:</strong>{' '}
+                      {receiptTx.date}
+                    </p>
+                    <p>
+                      <strong className="text-amber-300 print:text-emerald-900">নাম:</strong>{' '}
+                      {receiptTx.payerName}
+                    </p>
+                    <p className="text-right">
+                      <strong className="text-amber-300 print:text-emerald-900">মাস:</strong>{' '}
+                      {receiptTx.month}
+                    </p>
+                    <p>
+                      <strong className="text-amber-300 print:text-emerald-900">খাত:</strong>{' '}
+                      {receiptTx.type}
+                    </p>
+                    <p className="text-right">
+                      <strong className="text-amber-300 print:text-emerald-900">মাধ্যম:</strong>{' '}
+                      {receiptTx.method}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between rounded-xl bg-madrasa-900/80 px-4 py-3 print:bg-emerald-50">
+                    <span className="text-xs font-bold">মোট আদায়কৃত টাকা:</span>
+                    <span className="text-lg font-extrabold text-amber-300 print:text-emerald-950">
+                      ৳{receiptTx.amount.toLocaleString('en-IN')} ({receiptTx.status})
+                    </span>
+                  </div>
+
+                  <div className="mt-6 flex items-end justify-between text-[11px] text-emerald-300/80 print:text-slate-700">
+                    <span className="border-t border-emerald-700 pt-1 px-3 print:border-slate-500">
+                      প্রদানকারীর স্বাক্ষর
+                    </span>
+                    <span className="border-t border-emerald-700 pt-1 px-3 print:border-slate-500">
+                      আদায়কারী / মুহতামিম ({activeTenant.muhtamimName})
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Add Fee / Donation Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm print:hidden">
           <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-madrasa-900 p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-emerald-800 pb-3">
               <h2 className="text-lg font-bold text-white">নতুন রসিদ / যাকাত-সদকা এন্ট্রি</h2>
@@ -173,13 +289,11 @@ export default function FeesPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-emerald-200">
-                    খাত
-                  </label>
+                  <label className="mb-1 block text-xs font-semibold text-emerald-200">খাত</label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as FeeType)}
-                    className="w-full rounded-xl border border-emerald-800 bg-madrasa-950 px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-emerald-800 bg-madrasa-950 px-3.5 py-2.5 text-sm text-white"
                   >
                     <option value="মাসিক বেতন">মাসিক বেতন</option>
                     <option value="বোর্ডিং / খানা">বোর্ডিং / খানা</option>
@@ -188,15 +302,13 @@ export default function FeesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-emerald-200">
-                    মাধ্যম
-                  </label>
+                  <label className="mb-1 block text-xs font-semibold text-emerald-200">মাধ্যম</label>
                   <select
                     value={method}
                     onChange={(e) =>
                       setMethod(e.target.value as 'নগদ' | 'বিকাশ' | 'নগদ অ্যাপ' | 'ব্যাংক')
                     }
-                    className="w-full rounded-xl border border-emerald-800 bg-madrasa-950 px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-emerald-800 bg-madrasa-950 px-3.5 py-2.5 text-sm text-white"
                   >
                     <option value="নগদ">নগদ</option>
                     <option value="বিকাশ">বিকাশ</option>
@@ -208,13 +320,11 @@ export default function FeesPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-emerald-200">
-                    মাস
-                  </label>
+                  <label className="mb-1 block text-xs font-semibold text-emerald-200">মাস</label>
                   <input
                     value={month}
                     onChange={(e) => setMonth(e.target.value)}
-                    className="w-full rounded-xl border border-emerald-800 bg-madrasa-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-emerald-800 bg-madrasa-950 px-3.5 py-2.5 text-sm text-white"
                   />
                 </div>
                 <div>
@@ -226,7 +336,7 @@ export default function FeesPage() {
                     type="number"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full rounded-xl border border-emerald-800 bg-madrasa-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-emerald-800 bg-madrasa-950 px-3.5 py-2.5 text-sm text-white"
                   />
                 </div>
               </div>
@@ -235,7 +345,7 @@ export default function FeesPage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="rounded-xl border border-emerald-800 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-madrasa-800"
+                  className="rounded-xl border border-emerald-800 px-4 py-2 text-xs font-semibold text-emerald-200"
                 >
                   বাতিল
                 </button>

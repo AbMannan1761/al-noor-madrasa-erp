@@ -1,4 +1,4 @@
-export type MadrasaRole = 'MUHTAMIM' | 'USTAD' | 'GUARDIAN' | 'STUDENT';
+export type MadrasaRole = 'SUPER_ADMIN' | 'MUHTAMIM' | 'USTAD' | 'GUARDIAN' | 'STUDENT';
 
 export interface UserProfile {
   uid: string;
@@ -7,6 +7,25 @@ export interface UserProfile {
   titleBn: string;
   role: MadrasaRole;
   madrasaId: string;
+  isLiveAuth?: boolean;
+}
+
+export interface MadrasaTenant {
+  id: string;
+  slug: string;
+  nameBn: string;
+  nameEn: string;
+  taglineBn: string;
+  address: string;
+  phone: string;
+  email: string;
+  muhtamimName: string;
+  logoDataUrl?: string;
+  plan: 'বেসিক' | 'স্ট্যান্ডার্ড' | 'প্রিমিয়াম';
+  monthlyFeeBdt: number;
+  smsCredits: number;
+  active: boolean;
+  createdAt: string;
 }
 
 export type Department = 'নূরানী বিভাগ' | 'নাজেরা বিভাগ' | 'হিফজ বিভাগ' | 'কিতাব বিভাগ';
@@ -30,6 +49,7 @@ export interface MadrasaStudent {
   status: StudentStatus;
   currentPara?: number;
   attendanceRate: number;
+  bloodGroup?: string;
 }
 
 export type HifzGrade = 'মুমতাজ (অসাধারণ)' | 'জায়্যিদ জিদ্দান (খুব ভালো)' | 'জায়্যিদ (ভালো)' | 'মাকবুল (চলনসই)';
@@ -79,7 +99,6 @@ export interface MadrasaClass {
   kitabs: string[];
 }
 
-// Phase 2: Exams & Printable Marksheet
 export interface ExamSubjectMark {
   subject: string;
   fullMarks: number;
@@ -103,7 +122,6 @@ export interface ExamResult {
   position: string;
 }
 
-// Phase 2: Hostel & Khana / Meal Management
 export interface HostelRoom {
   id: string;
   building: string;
@@ -122,7 +140,6 @@ export interface MealScheduleItem {
   estimatedCost: number;
 }
 
-// Phase 2: Teachers / Ustads & Payroll
 export interface MadrasaTeacher {
   id: string;
   name: string;
@@ -134,7 +151,6 @@ export interface MadrasaTeacher {
   salaryStatus: 'পরিশোধিত' | 'বকেয়া';
 }
 
-// Phase 2: Notices & Leave Applications
 export interface MadrasaNotice {
   id: string;
   title: string;
@@ -153,4 +169,15 @@ export interface LeaveRequest {
   fromDate: string;
   toDate: string;
   status: 'অপেক্ষমাণ' | 'অনুমোদিত' | 'প্রত্যাখ্যাত';
+}
+
+export interface SmsLog {
+  id: string;
+  recipientName: string;
+  phone: string;
+  message: string;
+  category: 'হাজিরা' | 'বেতন রসিদ' | 'বকেয়া তাগাদা' | 'সাধারণ নোটিশ';
+  status: 'প্রেরিত (Live)' | 'ডেমো প্রেরিত' | 'ব্যর্থ';
+  provider: string;
+  sentAt: string;
 }
