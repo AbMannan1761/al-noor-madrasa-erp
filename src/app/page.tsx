@@ -64,7 +64,7 @@ export default function HomePage() {
 
       {/* Navigation Header */}
       <header className="sticky top-0 z-50 border-b border-emerald-800/60 bg-madrasa-950/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-amber-400 shadow-lg shadow-emerald-900/50">
               <MoonStar className="h-5 w-5 text-madrasa-950" />
@@ -79,8 +79,16 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden lg:flex items-center gap-1 rounded-full border border-emerald-800 bg-madrasa-900/90 p-1">
+          {/* Center Demo Indicator Badge */}
+          <div className="hidden md:flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-500/15 px-4 py-1.5 shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="text-xs font-extrabold tracking-wide text-amber-300">
+              লাইভ ডেমো ভার্সন (DEMO)
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <div className="hidden xl:flex items-center gap-1 rounded-full border border-emerald-800 bg-madrasa-900/90 p-1">
               <span className="px-2.5 text-[11px] text-emerald-300/70">রোল:</span>
               {roles.map((r) => (
                 <button
@@ -99,10 +107,17 @@ export default function HomePage() {
 
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-emerald-900/40 hover:from-emerald-500 hover:to-emerald-400 transition-all"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/60 bg-emerald-600/20 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-600/35 transition-all"
             >
-              ড্যাশবোর্ডে প্রবেশ করুন
+              ডেমো ড্যাশবোর্ড
               <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+
+            <Link
+              href="/login?mode=register"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-4 py-2 text-xs font-extrabold text-madrasa-950 shadow-lg shadow-amber-900/30 hover:from-amber-400 hover:to-amber-300 transition-all"
+            >
+              নিবন্ধন করুন
             </Link>
           </div>
         </div>

@@ -12,7 +12,13 @@ export default function LoginPage() {
   const { signInWithEmail, registerWithEmail, firebaseReady } = useAuth();
   const { tenants, activeTenant, switchTenant } = useMadrasa();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'register') return 'register';
+    }
+    return 'login';
+  });
   const [email, setEmail] = useState('muhtamim@alnoor-madrasa.bd');
   const [password, setPassword] = useState('123456');
   const [displayName, setDisplayName] = useState('');

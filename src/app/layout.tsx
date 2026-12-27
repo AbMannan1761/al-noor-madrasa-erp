@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { MadrasaProvider } from '@/context/MadrasaContext';
+import { WhatsAppFloat } from '@/components/WhatsAppFloat';
 
 export const metadata: Metadata = {
   title: 'আন-নূর মাদ্রাসা ম্যানেজমেন্ট | Al-Noor Madrasa ERP',
@@ -26,7 +27,10 @@ export default function RootLayout({
       </head>
       <body className="bg-madrasa-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-amber-500/30 selection:text-amber-200">
         <AuthProvider>
-          <MadrasaProvider>{children}</MadrasaProvider>
+          <MadrasaProvider>
+            {children}
+            <WhatsAppFloat />
+          </MadrasaProvider>
         </AuthProvider>
       </body>
     </html>

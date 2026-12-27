@@ -228,10 +228,19 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center gap-2 flex-shrink-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold text-amber-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+              ডেমো
+            </span>
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               {ROLE_LABELS[role]}
             </span>
+            <Link
+              href="/login?mode=register"
+              className="rounded-lg bg-amber-400 px-3 py-1.5 text-[11px] font-extrabold text-madrasa-950 hover:bg-amber-300 transition-colors"
+            >
+              নিবন্ধন করুন
+            </Link>
           </div>
         </header>
 
